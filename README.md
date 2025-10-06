@@ -1,1 +1,65 @@
-# multicast-market-data-lab
+
+# Multicast Trading Lab (Spine/Leaf + PIM-SM + BFD)
+
+A tiny, interview-ready lab that demonstrates **UDP multicast** across a
+**spine/leaf routed fabric** with **PIM-SM** and **fast-failover via BFD**.
+Traffic is generated with `iperf2`; receivers log per-interval **jitter** and
+**loss**; a small parser summarizes the logs into CSV.
+
+> Keep it simple and reproducible on a laptop VM. Extend to EVPN later if needed.
+
+## Topology & Addresses
+
+- Spine loopback (RP): `10.255.255.1/32`
+- Links:
+  - spine:eth1 ↔ leaf1:eth1 : `10.0.0.0/30` (spine=10.0.0.1, leaf1=10.0.0.2)
+  - spine:eth2 ↔ leaf2:eth1 : `10.0.0.4/30` (spine=10.0.0.5, leaf2=10.0.0.6)
+- Access:
+  - leaf1:eth2 ↔ src:eth1  : `10.0.1.0/24` (leaf1=10.0.1.1, src=10.0.1.100)
+  - leaf2:eth2 ↔ rx[1,2]   : `10.0.2.0/24` (leaf2=10.0.2.1, rx1=10.0.2.101, rx2=10.0.2.102)
+
+PIM-SM runs on routed links and access SVIs; **RP = spine loopback**. OSPF area 0 for unicast reachability.
+
+## Requirements
+
+- Linux VM (Ubuntu 22.04+), 4 vCPU/8 GB RAM recommended
+- Docker Engine + `containerlab` (sudo)
+- Auto-pulled images: `frrouting/frr:9.1`, `networkstatic/iperf2:latest`
+
+Install containerlab:
+```bash
+bash -c "$(curl -sL https://get.containerlab.dev)"
+```
+
+## Quickstart
+
+```bash
+# 1) Deploy
+containerlab deploy -t topologies/pim_bfd.clab.yml
+sleep 5
+
+# 2) Start receivers (two terminals)
+bash scripts/rx1.sh        # logs -> logs/rx1.log
+bash scripts/rx2.sh        # logs -> logs/rx2.log
+
+# 3) Start source (third terminal)
+bash scripts/src.sh        # 60s by default; change DURATION or RATE envs
+
+# 4) Inspect protocol state
+bash scripts/show.sh
+
+# 5) Optional: induce a link failure on spine<->leaf1 for 3 seconds
+bash scripts/failover.sh
+
+# 6) Summarize jitter/loss from logs into CSV
+python3 scripts/analyze_iperf.py --inputs logs/rx1.log logs/rx2.log --out logs/summary.csv
+
+# 7) Destroy
+containerlab destroy -t topologies/pim_bfd.clab.yml -c
+```
+
+## Tunables
+Set env vars before running scripts:
+```
+GROUP=239.1.1.1 PORT=5000 RATE=10M DURATION=60
+```

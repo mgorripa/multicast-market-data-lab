@@ -1,0 +1,7 @@
+
+zebra=yes
+bgpd=no
+ospfd=yes
+pimd=yes
+bfdd=yes
+staticd=yes

@@ -1,0 +1,38 @@
+
+name: mcast-pim-bfd
+topology:
+  kinds:
+    linux:
+      image: frrouting/frr:9.1
+    host:
+      image: networkstatic/iperf2:latest
+    bridge: {}
+  nodes:
+    spine:
+      kind: linux
+      binds:
+        - ../frr/spine/frr.conf:/etc/frr/frr.conf
+        - ../frr/spine/daemons:/etc/frr/daemons
+    leaf1:
+      kind: linux
+      binds:
+        - ../frr/leaf1/frr.conf:/etc/frr/frr.conf
+        - ../frr/leaf1/daemons:/etc/frr/daemons
+    leaf2:
+      kind: linux
+      binds:
+        - ../frr/leaf2/frr.conf:/etc/frr/frr.conf
+        - ../frr/leaf2/daemons:/etc/frr/daemons
+    br-l1: { kind: bridge }
+    br-l2: { kind: bridge }
+    src:   { kind: host }
+    rx1:   { kind: host }
+    rx2:   { kind: host }
+  links:
+    - endpoints: ["leaf1:eth1","spine:eth1"]
+    - endpoints: ["leaf2:eth1","spine:eth2"]
+    - endpoints: ["src:eth1","br-l1:eth1"]
+    - endpoints: ["leaf1:eth2","br-l1:eth2"]
+    - endpoints: ["rx1:eth1","br-l2:eth1"]
+    - endpoints: ["rx2:eth1","br-l2:eth2"]
+    - endpoints: ["leaf2:eth2","br-l2:eth3"]
