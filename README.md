@@ -31,6 +31,27 @@ Install containerlab:
 bash -c "$(curl -sL https://get.containerlab.dev)"
 ```
 
+## Repository Structure
+
+```
+multicast-trading-lab/
+├─ README.md
+├─ topologies/
+│  └─ pim_bfd.clab.yml
+├─ frr/
+│  ├─ spine/{frr.conf, daemons}
+│  ├─ leaf1/{frr.conf, daemons}
+│  └─ leaf2/{frr.conf, daemons}
+├─ scripts/
+│  ├─ src.sh           # send multicast with iperf2
+│  ├─ rx1.sh           # receive + log jitter/loss (-> logs/rx1.log)
+│  ├─ rx2.sh           # receive + log jitter/loss (-> logs/rx2.log)
+│  ├─ failover.sh      # flap spine:eth1 for 3s to demo recovery
+│  ├─ show.sh          # IGMP/PIM/OSPF/BFD state on all routers
+│  └─ analyze_iperf.py # parse rx logs -> CSV summary
+└─ logs/               # receiver logs + summary.csv
+```
+
 ## Quickstart
 
 ```bash
