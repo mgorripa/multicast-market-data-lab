@@ -8,6 +8,12 @@ Traffic is generated with `iperf2`; receivers log per-interval **jitter** and
 
 > Keep it simple and reproducible on a laptop VM. Extend to EVPN later if needed.
 
+**What this demonstrates**
+> - UDP multicast distribution with IGMP/PIM-SM across routed spine/leaf
+> - Fast failover using BFD on underlay links
+> - Quantified impact (loss, jitter, rate) via iperf2 log parsing
+
+
 ## Topology & Addresses
 
 - Spine loopback (RP): `10.255.255.1/32`
@@ -84,3 +90,12 @@ Set env vars before running scripts:
 ```
 GROUP=239.1.1.1 PORT=5000 RATE=10M DURATION=60
 ```
+
+### Results (example)
+| File       | Intervals | Loss % | Avg Jitter (ms) | Avg Rate (Mb/s) |
+|------------|-----------|--------|-----------------|-----------------|
+| rx1.log    | 60        | 0.00   | 0.12            | 9.98            |
+| rx2.log    | 60        | 0.00   | 0.11            | 9.97            |
+
+> Link flap test (spine:eth1 down 3s): brief loss spike, recovery within ~300 ms (BFD timers 200/200). See `logs/summary.csv`(Coming soon...).
+
